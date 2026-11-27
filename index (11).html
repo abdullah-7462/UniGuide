@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UniGuide Course Search</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap">
+<style>
+/* Layout: university portal, RTL, 1200px content column; header bar, teal accents, cards on white */
+:root {
+  --teal: #3C7974;
+  --teal-dark: #2F625E;
+  --teal-deep: #2B5D59;
+  --teal-soft: #EAF3F1;
+  --teal-softer: #F3F8F7;
+  --green: #1B8354;
+  --green-dark: #156A44;
+  --ink: #1D2726;
+  --muted: #5E6C6A;
+  --line: #D6E4E1;
+  --line-soft: #E7EFED;
+  --bg: #FFFFFF;
+  --strip: #F2F4F4;
+  --red: #C0262D;
+  --red-soft: #FDECEC;
+  --amber: #8A5A00;
+  --amber-soft: #FFF3D6;
+  --font: 'Alexandria', 'Segoe UI', Tahoma, sans-serif;
+  --radius: 10px;
+  --shadow: 0 6px 16px rgba(47, 98, 94, .18);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.6; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--green); text-decoration: none; }
+:focus-visible { outline: 3px solid rgba(27, 131, 84, .45); outline-offset: 2px; border-radius: 6px; }
+.num { font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1232px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.ico { width: 18px; height: 18px; flex: none; }
+
+/* top strip */
+.strip { background: var(--strip); font-size: 13px; color: var(--muted); }
+.strip .wrap { padding-block: 6px; }
+
+/* header */
+.site-header { border-bottom: 1px solid var(--line-soft); background: var(--bg); }
+.site-header .wrap { display: flex; align-items: center; gap: 20px; min-height: 98px; }
+.brand { display: flex; align-items: center; gap: 14px; color: var(--teal); }
+.brand svg { width: 42px; height: 54px; }
+.brand-name { white-space: nowrap; font-size: 19px; font-weight: 600; line-height: 1.3; }
+.brand-en { font-size: 9px; letter-spacing: .04em; color: var(--teal); opacity: .9; }
+.nav { display: flex; gap: 2px; align-self: stretch; }
+.nav button { white-space: nowrap; background: none; border: 0; padding: 0 12px; font-size: 16.5px; font-weight: 500; color: var(--ink); position: relative; display: flex; align-items: center; }
+.nav button:hover { color: var(--teal); }
+.nav button[aria-current="page"] { color: var(--teal); }
+.nav button[aria-current="page"]::after { content: ""; position: absolute; inset: auto 12px -1px; height: 3px; background: var(--teal); border-radius: 3px 3px 0 0; }
+.head-actions { margin-inline-start: auto; display: flex; gap: 16px; align-items: center; }
+.user-chip { white-space: nowrap; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 18px; font-size: 14px; font-weight: 500; background: var(--bg); }
+.user-chip .ico { color: var(--teal); }
+.btn-soft { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; background: var(--teal-soft); color: var(--teal); border: 0; border-radius: var(--radius); padding: 11px 20px; font-weight: 500; }
+.btn-soft:hover { background: #DDECE9; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; padding: 12px 24px; border: 1px solid transparent; font-weight: 600; font-size: 16px; transition: background .15s, transform .05s; }
+.btn:active { transform: translateY(1px); }
+.btn-green { background: var(--green); color: #fff; }
+.btn-green:hover { background: var(--green-dark); }
+.btn-teal { background: var(--teal); color: #fff; }
+.btn-teal:hover { background: var(--teal-dark); }
+.btn-outline { background: var(--bg); color: var(--teal-dark); border-color: var(--teal); }
+.btn-outline:hover { background: var(--teal-softer); }
+.btn-danger { background: var(--bg); color: var(--red); border-color: var(--red); }
+.btn-danger:hover { background: var(--red-soft); }
+.link-more { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-weight: 600; background: none; border: 0; padding: 4px 0; }
+.link-more:hover { text-decoration: underline; }
+.link-more .ico { width: 14px; height: 14px; }
+
+/* badges */
+.badge { display: inline-block; font-size: 13px; font-weight: 500; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.badge-c { background: var(--teal-soft); color: var(--green); }
+.badge-e { background: var(--amber-soft); color: var(--amber); }
+.code-pill { background: var(--teal-soft); color: var(--teal); font-weight: 700; border-radius: 8px; padding: 10px 16px; white-space: nowrap; }
+
+/* footer */
+.site-footer { background: var(--teal-deep); color: #E8F1EF; font-size: 14px; margin-top: 40px; }
+.site-footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 22px; }
+
+/* toast */
+.toast-host { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); z-index: 60; display: grid; gap: 8px; width: min(420px, calc(100% - 32px)); }
+.toast { background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.2); font-size: 14px; animation: toastIn .2s ease-out; }
+.toast.ok { background: var(--green); }
+.toast.err { background: var(--red); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* modal */
+.modal-back { position: fixed; inset: 0; background: rgba(20, 40, 38, .45); z-index: 50; display: grid; place-items: center; padding: 16px; }
+.modal { background: var(--bg); border-radius: 14px; width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--line-soft); }
+.modal-head h3 { margin: 0; font-size: 19px; }
+.modal-body { padding: 20px 22px; }
+.modal-foot { display: flex; gap: 10px; justify-content: flex-start; padding: 0 22px 20px; flex-wrap: wrap; }
+.icon-btn { background: var(--teal-softer); border: 0; border-radius: 8px; width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); }
+.icon-btn:hover { background: var(--teal-soft); color: var(--teal); }
+
+/* logged-out screen */
+.signed-out { min-height: 60vh; display: grid; place-items: center; text-align: center; padding: 40px 16px; }
+.signed-out h2 { margin: 12px 0 6px; }
+.signed-out p { color: var(--muted); margin: 0 0 20px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .site-header .wrap { flex-wrap: wrap; gap: 12px; padding-block: 12px; min-height: 0; }
+  .nav { order: 3; width: 100%; margin: 0; overflow-x: auto; min-height: 46px; }
+  .nav button { white-space: nowrap; font-size: 15px; padding: 0 12px; }
+  .head-actions { gap: 8px; }
+  .user-chip { padding: 8px 12px; }
+  .btn-soft { padding: 9px 12px; }
+}
+@media (max-width: 560px) {
+  .brand-name { font-size: 15px; }
+  .brand svg { width: 32px; height: 42px; }
+  .head-actions { width: 100%; margin: 0; }
+  .head-actions .user-chip { flex: 1; justify-content: center; }
+}
+
+input[type=search]::-webkit-search-cancel-button { display: none; }
+@media (max-width: 1240px) and (min-width: 1101px) { .brand-name { font-size: 17px; } .nav button { font-size: 16px; padding: 0 10px; } }
+
+.band { background: var(--teal-soft); }
+.band .wrap { padding-block: 16px 14px; }
+.band h1 { margin: 0 0 8px; font-size: 24px; font-weight: 700; }
+.searchbar { display: flex; gap: 16px; }
+.searchbar .box { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--teal); border-radius: 8px; padding: 0 18px; height: 52px; }
+.searchbar .box:focus-within { box-shadow: 0 0 0 3px rgba(60,121,116,.18); }
+.searchbar .box .ico { color: var(--teal-dark); }
+.searchbar input { flex: 1; min-width: 0; border: 0; outline: 0; height: 100%; background: transparent; font-size: 16px; }
+.searchbar .clear { background: none; border: 0; color: var(--muted); display: grid; place-items: center; padding: 4px; }
+.searchbar .btn { width: 164px; height: 52px; font-size: 18px; }
+.res-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 30px; padding-block: 26px 10px; align-items: start; }
+.res-head h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.chips { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--teal); background: var(--bg); color: var(--teal-dark); border-radius: 999px; padding: 5px 16px; font-size: 14px; font-weight: 500; }
+.chip:hover { background: var(--teal-softer); }
+.chip[aria-pressed="true"] { background: var(--teal); color: #fff; }
+.chip .cnt { opacity: .75; font-size: 12px; margin-inline-start: 4px; }
+.list { display: grid; gap: 12px; margin-top: 22px; }
+.card { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); transition: border-color .15s, box-shadow .15s; }
+.card:hover { border-color: #B9D3CF; }
+.card.open { border-color: var(--teal); box-shadow: 0 4px 14px rgba(60,121,116,.12); }
+.card-row { display: flex; align-items: center; gap: 22px; padding: 20px 22px 20px 40px; min-height: 82px; }
+.card-row .code-pill { min-width: 112px; text-align: center; font-size: 15px; }
+.card-row .info { flex: 1; min-width: 0; }
+.card-row .info b { display: block; font-size: 18px; font-weight: 600; }
+.card-row .info span { color: var(--muted); font-size: 14px; }
+.card-row .badge { margin-inline-end: 50px; }
+mark { background: #FFE9A8; color: inherit; border-radius: 3px; padding: 0 1px; }
+.more { display: grid; gap: 12px; padding: 0 22px 20px; border-top: 1px solid var(--line-soft); padding-top: 16px; margin-inline: 0; }
+.more p { margin: 0; line-height: 1.8; }
+.more .kv { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
+.more .kv b { color: var(--ink); font-weight: 600; }
+.more .rel { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+.rel-btn { background: var(--teal-softer); border: 1px solid var(--line); color: var(--green); border-radius: 8px; padding: 4px 10px; }
+.rel-btn:hover { background: var(--teal-soft); }
+.state { border: 1.5px dashed var(--line); border-radius: 12px; padding: 32px 24px 34px; position: relative; text-align: center; margin-top: 98px; background: var(--bg); }
+.state .tag { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--strip); color: var(--muted); font-size: 12px; border-radius: 999px; padding: 3px 26px; white-space: nowrap; }
+.state .big { width: 52px; height: 52px; color: var(--teal); margin: 4px auto 10px; }
+.state h3 { margin: 0 0 18px; font-size: 17px; font-weight: 700; }
+.state ul { list-style: none; padding: 0; margin: 0 0 30px; text-align: start; display: grid; gap: 14px; font-size: 14px; color: #3E4B4A; }
+.state ul li::before { content: "•"; margin-inline-end: 6px; }
+.state .btn { width: 100%; }
+.sugs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 26px; }
+.sug { background: var(--teal-softer); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; font-size: 13.5px; color: var(--teal-dark); }
+.sug:hover { border-color: var(--teal); }
+.sug-title { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.empty-main { border: 1px solid var(--line); border-radius: 10px; padding: 36px 20px; text-align: center; color: var(--muted); margin-top: 22px; }
+.lv-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lv-pick button { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 12px; text-align: start; }
+.lv-pick button:hover { border-color: var(--teal); background: var(--teal-softer); }
+.lv-pick .c { width: 36px; height: 36px; border-radius: 50%; background: var(--teal-soft); color: var(--teal); display: grid; place-items: center; font-weight: 700; flex: none; }
+.lv-pick small { display: block; color: var(--muted); }
+@media (max-width: 1000px) { .res-wrap { grid-template-columns: minmax(0, 1fr); } .state { margin-top: 10px; } }
+@media (max-width: 640px) {
+  .searchbar { flex-direction: column; gap: 10px; } .searchbar .btn { width: 100%; }
+  .card-row { flex-wrap: wrap; gap: 10px 14px; padding: 14px; }
+  .card-row .code-pill { min-width: 0; padding: 6px 12px; }
+  .card-row .info { flex-basis: 60%; }
+  .card-row .badge { margin: 0; }
+  .card-row .link-more { margin-inline-start: auto; }
+  .lv-pick { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<div id="app" dir="rtl" lang="ar">
+<div id="site-header"></div>
+<main>
+  <section class="band">
+    <div class="wrap">
+      <h1>البحث عن مقرر</h1>
+      <form class="searchbar" id="search-form" role="search">
+        <label class="box" for="q"><span id="q-ico"></span><input id="q" type="search" value="برمجة" placeholder="اكتب اسم المقرر أو رمزه، مثل: شبكات أو عال 2311" autocomplete="off" aria-label="البحث عن مقرر"><button type="button" class="clear" id="q-clear" aria-label="مسح البحث"></button></label>
+        <button class="btn btn-green" type="submit">بحث</button>
+      </form>
+    </div>
+  </section>
+  <div class="wrap res-wrap">
+    <section aria-live="polite">
+      <div class="res-head"><h2 id="res-title"></h2>
+        <div class="chips" id="chips">
+          <button class="chip" data-f="all" aria-pressed="true">الكل<span class="cnt num"></span></button>
+          <button class="chip" data-f="c" aria-pressed="false">إجباري<span class="cnt num"></span></button>
+          <button class="chip" data-f="e" aria-pressed="false">اختياري<span class="cnt num"></span></button>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+    <aside class="state" id="state"></aside>
+  </div>
+</main>
+<div id="signed-out" class="signed-out" hidden></div>
+<footer class="site-footer" id="footer"></footer>
+</div>
+<script>
+document.documentElement.dir = "rtl"; document.documentElement.lang = "ar";
+/* بيانات نموذجية للخطة الدراسية لبكالوريوس علوم الحاسب (CSC 40، الإصدار 8) لأغراض النموذج الأولي */
+const LEVEL_NAMES = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'];
+const SEED_COURSES = [
+  // المستوى الأول: 4 مقررات، 13 ساعة
+  { p: 'ريض', n: '1050', name: 'التفاضل والتكامل 1', h: 4, lvl: 1, type: 'c', pre: [], act: [3, 2, 0], desc: 'يقدم المقرر النهايات والاتصال والاشتقاق وتطبيقاته، ثم التكامل المحدد وغير المحدد وتطبيقاته في حساب المساحات.' },
+  { p: 'نجل', n: '1101', name: 'اللغة الإنجليزية 1', h: 3, lvl: 1, type: 'c', pre: [], act: [3, 0, 0], desc: 'يبني المقرر مهارات القراءة والكتابة والاستماع والمحادثة باللغة الإنجليزية على مستوى تمهيدي، مع مفردات أكاديمية عامة.' },
+  { p: 'فيز', n: '1010', name: 'الفيزياء العامة 1', h: 3, lvl: 1, type: 'c', pre: [], act: [2, 0, 2], desc: 'يتناول المقرر الحركة والقوى والشغل والطاقة وكمية الحركة، مع تجارب معملية في القياس وتحليل الأخطاء.' },
+  { p: 'عال', n: '1001', name: 'مقدمة في الحاسب', h: 3, lvl: 1, type: 'c', pre: [], act: [2, 0, 2], desc: 'يعرّف المقرر بمكونات الحاسب وأنظمة العد وتمثيل البيانات وأساسيات حل المشكلات بالخوارزميات والمخططات الانسيابية.' },
+  // المستوى الثاني: 6 مقررات، 16 ساعة
+  { p: 'ريض', n: '1060', name: 'التفاضل والتكامل 2', h: 3, lvl: 2, type: 'c', pre: ['1050'], act: [3, 1, 0], desc: 'يتابع المقرر طرق التكامل والمتسلسلات اللانهائية والإحداثيات القطبية والدوال متعددة المتغيرات.' },
+  { p: 'نجل', n: '1102', name: 'اللغة الإنجليزية 2', h: 3, lvl: 2, type: 'c', pre: ['1101'], act: [3, 0, 0], desc: 'يطور المقرر الكتابة الأكاديمية وقراءة النصوص التقنية وإعداد العروض القصيرة باللغة الإنجليزية.' },
+  { p: 'عال', n: '1112', name: 'الرياضيات المتقطعة', h: 3, lvl: 2, type: 'c', pre: [], act: [3, 1, 0], desc: 'يتناول المقرر المنطق والبراهين والمجموعات والعلاقات والدوال والعد والاستقراء الرياضي ومقدمة في نظرية الرسوم.' },
+  { p: 'فيز', n: '1020', name: 'الفيزياء العامة 2', h: 3, lvl: 2, type: 'c', pre: ['1010'], act: [2, 0, 2], desc: 'يتناول المقرر الكهرباء الساكنة والدوائر الكهربائية والمغناطيسية والحث الكهرومغناطيسي مع تجارب معملية.' },
+  { p: 'عرب', n: '1030', name: 'مهارات الكتابة العربية', h: 2, lvl: 2, type: 'c', pre: [], act: [2, 0, 0], desc: 'ينمي المقرر مهارات الكتابة الوظيفية والإملاء وعلامات الترقيم وكتابة التقارير باللغة العربية.' },
+  { p: 'مهر', n: '1040', name: 'مهارات الاتصال', h: 2, lvl: 2, type: 'c', pre: [], act: [2, 0, 0], desc: 'يقدم المقرر مهارات العرض والتواصل الفعال والعمل في فريق وإدارة الوقت.' },
+  // المستوى الثالث: 4 مقررات، 14 ساعة
+  { p: 'عال', n: '1301', name: 'برمجة الحاسب 1', h: 4, lvl: 3, type: 'c', pre: ['1001'], act: [3, 0, 2], desc: 'يقدم المقرر أساسيات البرمجة: المتغيرات وأنواع البيانات والتعابير والتحكم الشرطي والتكرار والدوال والمصفوفات.' },
+  { p: 'ريض', n: '2210', name: 'الجبر الخطي', h: 3, lvl: 3, type: 'c', pre: ['1060'], act: [3, 1, 0], desc: 'يتناول المقرر المصفوفات وأنظمة المعادلات الخطية والمحددات والفضاءات المتجهة والقيم الذاتية.' },
+  { p: 'إحص', n: '2010', name: 'الاحتمالات والإحصاء', h: 3, lvl: 3, type: 'c', pre: ['1050'], act: [3, 1, 0], desc: 'يتناول المقرر الإحصاء الوصفي والاحتمالات والمتغيرات العشوائية والتوزيعات الشائعة وتقدير المعالم.' },
+  { p: 'هال', n: '1401', name: 'التصميم المنطقي', h: 4, lvl: 3, type: 'c', pre: [], act: [3, 0, 2], desc: 'يتناول المقرر الجبر البولي والبوابات المنطقية وتبسيط الدوال والدوائر التوافقية والتتابعية.' },
+  // المستوى الرابع: 5 مقررات، 17 ساعة
+  { p: 'عال', n: '2301', name: 'برمجة الحاسب 2', h: 4, lvl: 4, type: 'c', pre: ['1301'], act: [3, 0, 2], desc: 'يقدم المقرر البرمجة الكائنية: الأصناف والكائنات والوراثة وتعدد الأشكال ومعالجة الاستثناءات والملفات.' },
+  { p: 'هال', n: '2471', name: 'تنظيم الحاسب', h: 3, lvl: 4, type: 'c', pre: ['1401'], act: [3, 1, 0], desc: 'يشرح المقرر بنية المعالج ومجموعة التعليمات ولغة التجميع والذاكرة ووحدات الإدخال والإخراج.' },
+  { p: 'عال', n: '2201', name: 'نظم قواعد البيانات', h: 4, lvl: 4, type: 'c', pre: ['1301'], act: [3, 0, 2], desc: 'يتناول المقرر النموذج العلائقي ومخططات الكيانات والعلاقات ولغة SQL والتطبيع وأساسيات المعاملات.' },
+  { p: 'ريض', n: '2310', name: 'التحليل العددي', h: 3, lvl: 4, type: 'c', pre: ['2210'], act: [3, 1, 0], desc: 'يقدم المقرر طرقًا عددية لحل المعادلات غير الخطية والأنظمة الخطية والاستيفاء والتكامل العددي.' },
+  { p: 'عال', n: '2501', name: 'تفاعل الإنسان والحاسب', h: 3, lvl: 4, type: 'c', pre: [], act: [3, 0, 0], desc: 'يتناول المقرر مبادئ تصميم الواجهات وقابلية الاستخدام والنماذج الأولية وطرق تقييم الواجهات مع المستخدمين.' },
+  // المستوى الخامس: 5 مقررات، 16 ساعة
+  { p: 'هاب', n: '2111', name: 'أساسيات هندسة البرمجيات', h: 3, lvl: 5, type: 'c', pre: ['2301'], act: [3, 0, 0], desc: 'يتناول المقرر عمليات تطوير البرمجيات والتطوير الرشيق وهندسة المتطلبات ونمذجة النظم والتصميم المعماري والاختبار.' },
+  { p: 'عال', n: '2311', name: 'تراكيب البيانات', h: 4, lvl: 5, type: 'c', pre: ['2301'], act: [3, 2, 0], desc: 'يتناول المقرر طرق تمثيل البيانات وتنظيمها في الذاكرة، مثل المصفوفات والقوائم المترابطة والمكدسات والطوابير والأشجار والرسوم البيانية، مع تحليل كفاءة عمليات الإضافة والحذف والبحث والفرز.' },
+  { p: 'عال', n: '2401', name: 'النظرية الحسابية', h: 3, lvl: 5, type: 'c', pre: ['1112'], act: [3, 1, 0], desc: 'يتناول المقرر الآلات المحدودة واللغات المنتظمة وقواعد اللغات الحرة من السياق وآلات تورنغ وقابلية الحساب.' },
+  { p: 'عال', n: '3501', name: 'مقدمة في الذكاء الاصطناعي', h: 3, lvl: 5, type: 'c', pre: [], act: [3, 0, 0], desc: 'يقدم المقرر الوكلاء الأذكياء وخوارزميات البحث وتمثيل المعرفة والاستدلال ومقدمة في تعلم الآلة.' },
+  { p: 'هال', n: '3761', name: 'نظم شبكات الحاسب', h: 3, lvl: 5, type: 'c', pre: ['2471'], act: [3, 0, 0], desc: 'يتناول المقرر نموذج الطبقات وبروتوكولات TCP/IP والتوجيه والعنونة والشبكات المحلية وتطبيقات الشبكة.' },
+  // المستوى السادس: 7 مقررات، 18 ساعة
+  { p: 'عال', n: '3401', name: 'تصميم وتحليل الخوارزميات', h: 3, lvl: 6, type: 'c', pre: ['2311'], act: [3, 1, 0], desc: 'يتناول المقرر تحليل التعقيد واستراتيجيات التصميم: فرّق تسد والجشع والبرمجة الديناميكية وخوارزميات الرسوم، ومقدمة في مسائل NP.' },
+  { p: 'عال', n: '4311', name: 'البرمجة المتقدمة', h: 3, lvl: 6, type: 'c', pre: ['2301'], act: [2, 0, 2], desc: 'يتناول المقرر البرمجة المتزامنة والبرمجة الموجهة بالأحداث وأنماط التصميم وبناء تطبيقات متعددة الطبقات.' },
+  { p: 'عال', n: '3601', name: 'نظم التشغيل', h: 3, lvl: 6, type: 'c', pre: ['2471'], act: [3, 1, 0], desc: 'يتناول المقرر العمليات والخيوط وجدولة المعالج والتزامن والجمود وإدارة الذاكرة ونظم الملفات.' },
+  { p: 'هاب', n: '3211', name: 'تحليل وتصميم النظم', h: 3, lvl: 6, type: 'c', pre: ['2111'], act: [3, 0, 0], desc: 'يتناول المقرر تحليل النظم بنماذج UML وتصميم البنية والواجهات وقواعد البيانات وتوثيق متطلبات النظام.' },
+  { p: 'عال', n: '3701', name: 'أمن المعلومات', h: 3, lvl: 6, type: 'c', pre: ['3761'], act: [3, 0, 0], desc: 'يتناول المقرر مبادئ السرية والسلامة والإتاحة والتشفير والتحقق من الهوية وأمن الشبكات والتطبيقات.' },
+  { p: 'عال', n: '3910', name: 'مهارات المشروع', h: 2, lvl: 6, type: 'c', pre: [], act: [2, 0, 0], desc: 'يجهز المقرر الطالب لمشروع التخرج: اختيار الفكرة وكتابة المقترح ومراجعة الأدبيات وإدارة المشروع.' },
+  { p: 'عال', n: '3990', name: 'حلقة نقاش', h: 1, lvl: 6, type: 'c', pre: [], act: [1, 0, 0], desc: 'يعرض فيه الطلاب موضوعات بحثية حديثة في الحوسبة ويناقشونها تحت إشراف أعضاء هيئة التدريس.' },
+  // المستوى السابع: مقرران، 6 ساعات
+  { p: 'عال', n: '4552', name: 'تعلم الآلة', h: 3, lvl: 7, type: 'c', pre: ['3501'], act: [2, 0, 2], desc: 'يتناول المقرر التعلم الموجّه وغير الموجّه والانحدار والتصنيف والشبكات العصبية وتقييم النماذج.' },
+  { p: 'عال', n: '4911', name: 'مشروع التخرج 1', h: 3, lvl: 7, type: 'c', pre: ['3910'], act: [1, 0, 4], desc: 'يبدأ فيه فريق الطلاب مشروع التخرج: تحديد المتطلبات وتحليلها وتصميم النظام تحت إشراف عضو هيئة تدريس.' },
+  // المستوى الثامن: 3 مقررات، 10 ساعات
+  { p: 'عال', n: '4321', name: 'لغات البرمجة والمترجمات', h: 4, lvl: 8, type: 'c', pre: ['2401'], act: [3, 0, 2], desc: 'يتناول المقرر مفاهيم لغات البرمجة وأنماطها ومراحل الترجمة: التحليل المعجمي والنحوي والدلالي وتوليد الشفرة.' },
+  { p: 'عال', n: '4912', name: 'مشروع التخرج 2', h: 3, lvl: 8, type: 'c', pre: ['4911'], act: [1, 0, 4], desc: 'يستكمل فيه الفريق تنفيذ المشروع واختباره وتوثيقه وعرضه أمام لجنة التقييم.' },
+  { p: 'عال', n: '4950', name: 'التدريب التعاوني', h: 3, lvl: 8, type: 'c', pre: [], act: [0, 0, 6], desc: 'يقضي فيه الطالب فترة تدريب في جهة عمل في مجال الحوسبة ويقدم تقريرًا عن المهام التي أنجزها.' },
+  // المقررات الاختيارية: الثقافة الإسلامية
+  { p: 'سلم', n: '101', name: 'أصول الثقافة الإسلامية', h: 2, lvl: 0, type: 'e', grp: 'isl', pre: [], act: [2, 0, 0], desc: 'يعرّف المقرر بمفهوم الثقافة الإسلامية ومصادرها وخصائصها.' },
+  { p: 'سلم', n: '102', name: 'الأسرة في الإسلام', h: 2, lvl: 0, type: 'e', grp: 'isl', pre: [], act: [2, 0, 0], desc: 'يتناول المقرر بناء الأسرة وحقوق أفرادها وواجباتهم.' },
+  { p: 'سلم', n: '103', name: 'النظام الاقتصادي في الإسلام', h: 2, lvl: 0, type: 'e', grp: 'isl', pre: [], act: [2, 0, 0], desc: 'يتناول المقرر مبادئ الاقتصاد الإسلامي والمعاملات المالية.' },
+  { p: 'سلم', n: '104', name: 'النظام السياسي في الإسلام', h: 2, lvl: 0, type: 'e', grp: 'isl', pre: [], act: [2, 0, 0], desc: 'يتناول المقرر أسس الحكم والشورى والحقوق في الإسلام.' },
+  { p: 'سلم', n: '105', name: 'حقوق الإنسان', h: 2, lvl: 0, type: 'e', grp: 'isl', pre: [], act: [2, 0, 0], desc: 'يتناول المقرر حقوق الإنسان في الإسلام ومقارنتها بالمواثيق الدولية.' },
+  { p: 'سلم', n: '106', name: 'الفقه الطبي', h: 2, lvl: 0, type: 'e', grp: 'isl', pre: [], act: [2, 0, 0], desc: 'يتناول المقرر الأحكام الشرعية المتعلقة بالمستجدات الطبية.' },
+  // المقررات الاختيارية: علوم الحاسب
+  { p: 'عال', n: '3821', name: 'برمجة تطبيقات الويب', h: 3, lvl: 0, type: 'e', grp: 'cs', pre: ['2301'], act: [2, 0, 2], desc: 'يتناول المقرر بناء تطبيقات الويب بلغات HTML وCSS وJavaScript وبرمجة الخادم والتعامل مع قواعد البيانات.' },
+  { p: 'عال', n: '4731', name: 'برمجة وإدارة النظم', h: 3, lvl: 0, type: 'e', grp: 'cs', pre: ['3601'], act: [2, 0, 2], desc: 'يتناول المقرر برمجة النصوص البرمجية لإدارة الأنظمة وإدارة المستخدمين والخدمات والنسخ الاحتياطي.' },
+  { p: 'عال', n: '4561', name: 'تمييز الأنماط', h: 3, lvl: 0, type: 'e', grp: 'cs', pre: ['2311'], act: [3, 0, 0], desc: 'يتناول المقرر استخراج الخصائص والمصنفات الإحصائية والعنقدة وتطبيقات تمييز الصور والأصوات.' },
+  { p: 'عال', n: '4601', name: 'تطوير نظم الوسائط المتعددة', h: 3, lvl: 0, type: 'e', grp: 'cs', pre: ['2311'], act: [2, 0, 2], desc: 'يتناول المقرر تمثيل الصور والصوت والفيديو وضغطها وبناء تطبيقات الوسائط المتعددة.' },
+  { p: 'عال', n: '4741', name: 'أداء نظم الحاسب', h: 3, lvl: 0, type: 'e', grp: 'cs', pre: ['2311'], act: [3, 0, 0], desc: 'يتناول المقرر قياس أداء النظم ونمذجتها بنظرية الطوابير والمحاكاة وتحليل النتائج.' },
+  { p: 'عال', n: '4571', name: 'معالجة اللغات الطبيعية', h: 3, lvl: 0, type: 'e', grp: 'cs', pre: ['4552'], act: [2, 0, 2], desc: 'يتناول المقرر معالجة النصوص والنماذج اللغوية وتصنيف النصوص وتطبيقات على اللغة العربية.' },
+  { p: 'عال', n: '4721', name: 'الحوسبة المتوازية', h: 3, lvl: 0, type: 'e', grp: 'cs', pre: ['3601'], act: [3, 0, 0], desc: 'يتناول المقرر معماريات الحواسيب المتوازية ونماذج البرمجة المتوازية وتحليل التسريع.' },
+  { p: 'عال', n: '4781', name: 'تطوير تطبيقات الجوال', h: 3, lvl: 0, type: 'e', grp: 'cs', pre: ['2301'], act: [2, 0, 2], desc: 'يتناول المقرر تصميم تطبيقات الأجهزة الذكية وبناءها ونشرها وتجربة المستخدم على الشاشات الصغيرة.' }
+];
+
+/* أدوات مشتركة */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const ICONS = {
+  user: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/>',
+  logout: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9" transform="matrix(-1 0 0 1 24 0)"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/>',
+  shield: '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/>',
+  chev: '<path d="m15 6-6 6 6 6"/>',
+  chevDown: '<path d="m6 9 6 6 6-6"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  searchX: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8.5 8.5l5 5M13.5 8.5l-5 5"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>'
+};
+const icon = (n, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+const LOGO = '<svg viewBox="0 0 42 54" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true"><path d="M3 52V21a18 18 0 0 1 36 0v31"/><path d="M12 52V23a9 9 0 0 1 18 0v29"/><path d="M3 52h9M30 52h9"/></svg>';
+
+/* صيغ العدد العربية */
+function hoursTxt(n) { return n === 1 ? 'ساعة واحدة' : n === 2 ? 'ساعتان' : (n >= 3 && n <= 10) ? `${n} ساعات` : `${n} ساعة`; }
+function coursesTxt(n) { return n === 0 ? 'لا مقررات' : n === 1 ? 'مقرر واحد' : n === 2 ? 'مقرران' : (n >= 3 && n <= 10) ? `${n} مقررات` : `${n} مقررًا`; }
+function resultsTxt(n) { return n === 0 ? 'لا نتائج' : n === 1 ? 'نتيجة واحدة' : n === 2 ? 'نتيجتان' : (n >= 3 && n <= 10) ? `${n} نتائج` : `${n} نتيجة`; }
+
+/* مخزن المقررات */
+const Plan = {
+  courses: SEED_COURSES.map(c => ({ ...c, pre: [...c.pre], act: [...c.act] })),
+  code: c => `${c.p} ${c.n}`,
+  get: n => Plan.courses.find(c => c.n === String(n)),
+  level: l => Plan.courses.filter(c => c.type === 'c' && c.lvl === l),
+  electives: grp => Plan.courses.filter(c => c.type === 'e' && (!grp || c.grp === grp)),
+  requiredBy: n => Plan.courses.filter(c => c.pre.includes(String(n))),
+  levelHours: l => Plan.level(l).reduce((s, c) => s + c.h, 0),
+  levelLabel: c => c.type === 'e' ? 'مقرر اختياري' : `المستوى ${LEVEL_NAMES[c.lvl]}`,
+  activity: c => {
+    const parts = [];
+    if (c.act[0]) parts.push(`محاضرة (${c.act[0]})`);
+    if (c.act[1]) parts.push(`تمارين (${c.act[1]})`);
+    if (c.act[2]) parts.push(`عملي (${c.act[2]})`);
+    return parts.join('، ') || 'لا يوجد';
+  },
+  preTxt: c => c.pre.length ? c.pre.map(n => { const p = Plan.get(n); return p ? Plan.code(p) : n; }).join('، ') : 'لا يوجد',
+  /* يطبع النص: يزيل التشكيل والمسافات الزائدة ويوحّد الهمزات */
+  norm: s => String(s).replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().toLowerCase(),
+  search(q) {
+    const nq = Plan.norm(q);
+    if (!nq) return [];
+    const compact = nq.replace(/\s/g, '');
+    return Plan.courses.filter(c => {
+      const code = Plan.norm(c.p + c.n);
+      return Plan.norm(c.name).includes(nq) || code.includes(compact) || c.n === compact;
+    }).sort((a, b) => (a.lvl || 9) - (b.lvl || 9) || a.n.localeCompare(b.n));
+  }
+};
+
+/* تنبيهات */
+function toast(msg, kind = '') {
+  let host = $('.toast-host');
+  if (!host) { host = document.createElement('div'); host.className = 'toast-host'; host.setAttribute('role', 'status'); document.body.appendChild(host); }
+  const t = document.createElement('div');
+  t.className = 'toast ' + kind; t.textContent = msg;
+  host.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+/* نافذة منبثقة */
+function openModal({ title, body, foot = '', onMount }) {
+  closeModal();
+  const back = document.createElement('div');
+  back.className = 'modal-back';
+  back.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h3 id="modal-title">${title}</h3><button class="icon-btn" data-close aria-label="إغلاق">${icon('x')}</button></div><div class="modal-body">${body}</div>${foot ? `<div class="modal-foot">${foot}</div>` : ''}</div>`;
+  back.addEventListener('click', e => { if (e.target === back || e.target.closest('[data-close]')) closeModal(); });
+  document.body.appendChild(back);
+  document.addEventListener('keydown', escClose);
+  onMount && onMount(back);
+  const f = back.querySelector('[data-autofocus]') || back.querySelector('button');
+  f && f.focus();
+  return back;
+}
+function escClose(e) { if (e.key === 'Escape') closeModal(); }
+function closeModal() { $$('.modal-back').forEach(m => m.remove()); document.removeEventListener('keydown', escClose); }
+
+/* الترويسة */
+function renderHeader({ nav = [], active = '', user = 'الطالب: <span class="num">443100123</span>', onNav = () => {} }) {
+  const h = $('#site-header');
+  h.innerHTML = `
+  <div class="strip"><div class="wrap">نموذج أولي (UniGuide) لمشروع مقرر أساسيات هندسة البرمجيات هاب 2111</div></div>
+  <header class="site-header"><div class="wrap">
+    <div class="brand">${LOGO}<div><div class="brand-name">جامعة الأمير سطام بن عبدالعزيز</div><div class="brand-en">PRINCE SATTAM BIN ABDULAZIZ UNIVERSITY</div></div></div>
+    <nav class="nav" aria-label="القائمة الرئيسية">${nav.map(([k, t]) => `<button data-nav="${k}" ${k === active ? 'aria-current="page"' : ''}>${t}</button>`).join('')}</nav>
+    <div class="head-actions">
+      <div class="user-chip">${icon('user')}<span>${user}</span></div>
+      <button class="btn-soft" id="logout-btn">${icon('logout')}تسجيل الخروج</button>
+    </div>
+  </div></header>`;
+  $$('[data-nav]', h).forEach(b => b.addEventListener('click', () => {
+    $$('[data-nav]', h).forEach(x => x.removeAttribute('aria-current'));
+    b.setAttribute('aria-current', 'page');
+    onNav(b.dataset.nav);
+  }));
+  $('#logout-btn').addEventListener('click', confirmLogout);
+}
+function setNav(k) { $$('[data-nav]').forEach(x => { if (x.dataset.nav === k) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); }
+
+function confirmLogout() {
+  openModal({
+    title: 'تسجيل الخروج',
+    body: '<p style="margin:0">هل تريد تسجيل الخروج من دليل الخطة الدراسية؟</p>',
+    foot: '<button class="btn btn-teal" id="do-logout" data-autofocus>تسجيل الخروج</button><button class="btn btn-outline" data-close>إلغاء</button>',
+    onMount: m => $('#do-logout', m).addEventListener('click', () => {
+      closeModal();
+      $('main').hidden = true;
+      $('.head-actions').hidden = true;
+      $('.nav').hidden = true;
+      const s = $('#signed-out');
+      s.hidden = false;
+      s.innerHTML = `<div><div style="color:var(--teal)">${icon('check', 'ico" style="width:48px;height:48px')}</div><h2>تم تسجيل الخروج</h2><p>انتهت جلستك بأمان. سجّل الدخول مرة أخرى للعودة إلى الصفحة.</p><button class="btn btn-teal" id="relogin">تسجيل الدخول مرة أخرى</button></div>`;
+      $('#relogin').addEventListener('click', () => { s.hidden = true; $('main').hidden = false; $('.head-actions').hidden = false; $('.nav').hidden = false; toast('تم تسجيل الدخول', 'ok'); });
+    })
+  });
+}
+
+function footerHTML() {
+  return '<div class="wrap"><span>دليل UniGuide معلوماتي ولا يغني عن الإرشاد الأكاديمي الرسمي.</span><span>المصدر: الخطة الدراسية لعلوم الحاسب، الإصدار 8</span></div>';
+}
+
+/* تخزين محلي آمن */
+const Store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+/* نافذة تفاصيل مقرر مختصرة (للصفحات التي لا تعرض التفاصيل كاملة) */
+function courseModal(n) {
+  const c = Plan.get(n); if (!c) return;
+  const req = Plan.requiredBy(c.n);
+  openModal({
+    title: `<span class="num">${esc(Plan.code(c))}</span> ${esc(c.name)}`,
+    body: `
+      <div class="cm-facts">
+        <div><span>الساعات المعتمدة</span><b>${hoursTxt(c.h)}</b></div>
+        <div><span>المستوى</span><b>${c.type === 'e' ? 'اختياري' : LEVEL_NAMES[c.lvl]}</b></div>
+        <div><span>نوع المقرر</span><b>${c.type === 'e' ? 'اختياري' : 'إجباري'}</b></div>
+        <div><span>نشاط المقرر</span><b>${Plan.activity(c)}</b></div>
+      </div>
+      <p class="cm-desc">${esc(c.desc)}</p>
+      <div class="cm-rel"><h4>المتطلب السابق</h4>${c.pre.length ? c.pre.map(p => { const pc = Plan.get(p); return `<button class="cm-link" data-open="${p}">${esc(Plan.code(pc))} ${esc(pc.name)}</button>`; }).join('') : '<span class="cm-none">لا يوجد</span>'}</div>
+      <div class="cm-rel"><h4>مقررات تتطلب هذا المقرر</h4>${req.length ? req.map(r => `<button class="cm-link" data-open="${r.n}">${esc(Plan.code(r))} ${esc(r.name)}</button>`).join('') : '<span class="cm-none">لا يوجد</span>'}</div>`,
+    onMount: m => $$('[data-open]', m).forEach(b => b.addEventListener('click', () => courseModal(b.dataset.open)))
+  });
+}
+const COURSE_MODAL_CSS = `
+.cm-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cm-facts div { background: var(--teal-soft); border-radius: 10px; padding: 10px 14px; display: grid; }
+.cm-facts span { font-size: 13px; color: var(--muted); }
+.cm-facts b { color: var(--teal-dark); font-size: 16px; }
+.cm-desc { margin: 16px 0; line-height: 1.8; }
+.cm-rel { border-top: 1px solid var(--line-soft); padding-top: 12px; margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cm-rel h4 { width: 100%; margin: 0 0 2px; font-size: 15px; }
+.cm-link { background: var(--teal-softer); border: 1px solid var(--line); color: var(--green); border-radius: 8px; padding: 6px 12px; font-weight: 500; }
+.cm-link:hover { background: var(--teal-soft); }
+.cm-none { color: var(--muted); }`;
+
+const st = { q: 'برمجة', mode: 'search', level: 0, filter: 'all', open: null, recent: Store.get('ug-recent', ['برمجة']) };
+renderHeader({
+  nav: [['home', 'الرئيسية'], ['levels', 'المستويات'], ['electives', 'المقررات الاختيارية'], ['search', 'البحث']],
+  active: 'search',
+  onNav: k => {
+    if (k === 'home' || k === 'levels') levelPicker();
+    if (k === 'electives') { st.mode = 'electives'; st.filter = 'all'; st.open = null; render(); }
+    if (k === 'search') { $('#q').focus(); $('#q').select(); }
+  }
+});
+$('#footer').innerHTML = footerHTML();
+$('#q-ico').innerHTML = icon('search');
+$('#q-clear').innerHTML = icon('x');
+
+function hl(text) {
+  if (st.mode !== 'search') return esc(text);
+  const q = st.q.trim(); if (!q) return esc(text);
+  const i = text.indexOf(q);
+  return i < 0 ? esc(text) : esc(text.slice(0, i)) + '<mark>' + esc(q) + '</mark>' + esc(text.slice(i + q.length));
+}
+function base() {
+  if (st.mode === 'level') return Plan.level(st.level);
+  if (st.mode === 'electives') return Plan.electives();
+  return Plan.search(st.q);
+}
+function cardHTML(c) {
+  const open = st.open === c.n;
+  const req = Plan.requiredBy(c.n);
+  const sub = c.type === 'e' ? `مقرر اختياري، ${hoursTxt(c.h)}` : `${Plan.levelLabel(c)}، ${hoursTxt(c.h)}`;
+  return `<article class="card ${open ? 'open' : ''}">
+    <div class="card-row">
+      <span class="code-pill num">${hl(Plan.code(c))}</span>
+      <div class="info"><b>${hl(c.name)}</b><span>${sub}</span></div>
+      <span class="badge ${c.type === 'e' ? 'badge-e' : 'badge-c'}">${c.type === 'e' ? 'اختياري' : 'إجباري'}</span>
+      <button class="link-more" data-toggle="${c.n}" aria-expanded="${open}">${open ? 'إخفاء التفاصيل' : 'عرض التفاصيل'} <span style="display:inline-flex;transform:rotate(${open ? '90' : '0'}deg)">${icon('chev')}</span></button>
+    </div>
+    ${open ? `<div class="more">
+      <p>${esc(c.desc)}</p>
+      <div class="kv"><span>نشاط المقرر: <b>${Plan.activity(c)}</b></span><span>الساعات المعتمدة: <b>${hoursTxt(c.h)}</b></span></div>
+      <div class="rel"><span>المتطلب السابق:</span>${c.pre.length ? c.pre.map(p => { const pc = Plan.get(p); return `<button class="rel-btn" data-go="${p}">${esc(Plan.code(pc))} ${esc(pc.name)}</button>`; }).join('') : '<b>لا يوجد</b>'}</div>
+      <div class="rel"><span>مقررات تتطلبه:</span>${req.length ? req.map(r => `<button class="rel-btn" data-go="${r.n}">${esc(Plan.code(r))} ${esc(r.name)}</button>`).join('') : '<b>لا يوجد</b>'}</div>
+    </div>` : ''}
+  </article>`;
+}
+function render() {
+  const all = base();
+  const nC = all.filter(c => c.type === 'c').length, nE = all.length - nC;
+  const shown = all.filter(c => st.filter === 'all' || c.type === st.filter);
+  const counts = { all: all.length, c: nC, e: nE };
+  $$('.chip').forEach(ch => { ch.setAttribute('aria-pressed', ch.dataset.f === st.filter); $('.cnt', ch).textContent = `(${counts[ch.dataset.f]})`; });
+  $('#chips').hidden = all.length === 0;
+  let title;
+  if (st.mode === 'level') title = `مقررات المستوى ${LEVEL_NAMES[st.level]}: ${coursesTxt(all.length)}`;
+  else if (st.mode === 'electives') title = `المقررات الاختيارية: ${coursesTxt(all.length)}`;
+  else title = all.length ? `${resultsTxt(all.length)} للبحث عن «${esc(st.q)}»` : `لا توجد نتائج للبحث عن «${esc(st.q)}»`;
+  $('#res-title').innerHTML = title;
+  $('#list').innerHTML = shown.length ? shown.map(cardHTML).join('') : all.length ? `<div class="empty-main">لا توجد مقررات من هذا النوع في النتائج. اختر «الكل» لعرضها جميعًا.</div>` : `<div class="empty-main">جرّب البحث بكلمة أخرى، أو استخدم الاقتراحات بجانب النتائج.</div>`;
+  $$('[data-toggle]').forEach(b => b.addEventListener('click', () => { st.open = st.open === b.dataset.toggle ? null : b.dataset.toggle; render(); }));
+  $$('[data-go]').forEach(b => b.addEventListener('click', () => { const c = Plan.get(b.dataset.go); $('#q').value = Plan.code(c); runSearch(Plan.code(c), c.n); }));
+  renderState(all.length);
+}
+function renderState(n) {
+  const s = $('#state');
+  if (st.mode === 'search' && n === 0) {
+    s.innerHTML = `<span class="tag">حالة: لا توجد نتائج</span>
+      <div class="big">${icon('searchX', 'ico" style="width:52px;height:52px')}</div>
+      <h3>لا توجد مقررات مطابقة لـ «${esc(st.q)}»</h3>
+      <ul><li>تأكد من كتابة اسم المقرر بشكل صحيح.</li><li>ابحث برمز المقرر، مثل: عال 2311 أو 2311.</li><li>جرّب كلمة أقصر، مثل: شبكات.</li></ul>
+      <button class="btn btn-teal" id="browse">تصفح المستويات</button>`;
+  } else {
+    s.innerHTML = `<span class="tag">اقتراحات البحث</span>
+      <div class="big">${icon('search', 'ico" style="width:46px;height:46px')}</div>
+      <h3>ابحث بالاسم أو بالرمز</h3>
+      <p class="sug-title">عمليات بحث شائعة</p>
+      <div class="sugs">${['شبكات', 'عال 2311', 'ذكاء', 'قواعد البيانات', '4552'].map(x => `<button class="sug" data-sug="${x}">${x}</button>`).join('')}</div>
+      ${st.recent.length ? `<p class="sug-title">عمليات بحثك الأخيرة</p><div class="sugs">${st.recent.map(x => `<button class="sug" data-sug="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
+      <button class="btn btn-teal" id="browse">تصفح المستويات</button>`;
+  }
+  $('#browse').addEventListener('click', levelPicker);
+  $$('[data-sug]').forEach(b => b.addEventListener('click', () => { $('#q').value = b.dataset.sug; runSearch(b.dataset.sug); }));
+}
+function runSearch(q, openN = null) {
+  q = q.trim();
+  if (!q) { toast('اكتب اسم مقرر أو رمزه للبحث'); return; }
+  st.q = q; st.mode = 'search'; st.filter = 'all'; st.open = openN;
+  st.recent = [q, ...st.recent.filter(x => x !== q)].slice(0, 5); Store.set('ug-recent', st.recent);
+  setNav('search'); render();
+}
+function levelPicker() {
+  openModal({
+    title: 'تصفح المستويات',
+    body: `<div class="lv-pick">${[1, 2, 3, 4, 5, 6, 7, 8].map(l => `<button data-lv="${l}"><span class="c num">${l}</span><span><b>المستوى ${LEVEL_NAMES[l]}</b><small>${coursesTxt(Plan.level(l).length)}، ${hoursTxt(Plan.levelHours(l))}</small></span></button>`).join('')}</div>`,
+    onMount: m => $$('[data-lv]', m).forEach(b => b.addEventListener('click', () => {
+      closeModal(); st.mode = 'level'; st.level = +b.dataset.lv; st.filter = 'all'; st.open = null; setNav('levels'); render();
+    }))
+  });
+}
+$$('.chip').forEach(ch => ch.addEventListener('click', () => { st.filter = ch.dataset.f; render(); }));
+$('#search-form').addEventListener('submit', e => { e.preventDefault(); runSearch($('#q').value); });
+let deb;
+$('#q').addEventListener('input', e => {
+  $('#q-clear').hidden = !e.target.value;
+  clearTimeout(deb);
+  deb = setTimeout(() => { const v = e.target.value.trim(); if (v) { st.q = v; st.mode = 'search'; st.filter = 'all'; st.open = null; render(); } }, 250);
+});
+$('#q-clear').addEventListener('click', () => { $('#q').value = ''; $('#q-clear').hidden = true; $('#q').focus(); });
+render();
+
+</script>
+</body>
+</html>
